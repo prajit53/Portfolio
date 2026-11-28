@@ -206,41 +206,243 @@ function GraphicInspector({ project, onNotify }: InteractiveDemoProps) {
 function UiUxPreview({ project }: InteractiveDemoProps) {
   const details = project.uiuxDetails;
   const [activeIdx, setActiveIdx] = useState(0);
+  const [shotIdx, setShotIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const screenshots = details?.screenshots ?? [];
+  const activeShot = screenshots.length > 0 ? screenshots[shotIdx] ?? screenshots[0] : null;
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setLightboxOpen(false);
+      } else if (e.key === 'ArrowLeft' && screenshots.length > 1) {
+        e.stopPropagation();
+        setShotIdx((prev) => (prev - 1 + screenshots.length) % screenshots.length);
+      } else if (e.key === 'ArrowRight' && screenshots.length > 1) {
+        e.stopPropagation();
+        setShotIdx((prev) => (prev + 1) % screenshots.length);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [lightboxOpen, screenshots.length]);
 
   if (!details) return null;
   const activeScreen = details.screens[activeIdx] ?? details.screens[0];
 
+  const handlePrevShot = () => {
+    if (screenshots.length < 2) return;
+    setShotIdx((prev) => (prev - 1 + screenshots.length) % screenshots.length);
+  };
+
+  const handleNextShot = () => {
+    if (screenshots.length < 2) return;
+    setShotIdx((prev) => (prev + 1) % screenshots.length);
+  };
+
   return (
-    <div className="space-y-4 pt-2">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h4 className="font-display text-base font-semibold text-[#FAF7F2]">Key Screens</h4>
+    <div className="space-y-6">
+      {activeShot && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h4 className="font-display text-base font-semibold text-[#FAF7F2]">
+              Prototype Screenshots
+            </h4>
+            <span className="font-mono text-xs text-[#B9B2DF] tabular-nums">
+              {shotIdx + 1} / {screenshots.length} · Click image to enlarge
+            </span>
+          </div>
 
-        <div className="inline-flex items-center gap-1 bg-[#16115E] p-1">
-          {details.screens.map((screen, idx) => (
-            <button
-              key={screen.id}
-              type="button"
-              onClick={() => setActiveIdx(idx)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeIdx === idx
-                  ? 'bg-[#FFC85C] text-[#16115E]'
-                  : 'text-[#B9B2DF] hover:text-[#FAF7F2]'
-              }`}
-            >
-              {screen.viewport === 'desktop' ? (
-                <Monitor className="h-3.5 w-3.5" />
-              ) : (
-                <Smartphone className="h-3.5 w-3.5" />
+          <div className="relative overflow-hidden bg-[#100C47]">
+            <div className="relative h-[360px] sm:h-[440px] w-full flex items-center justify-center p-3 sm:p-4">
+              <img
+                src={activeShot.src}
+                alt={`${project.title} — ${activeShot.label}`}
+                referrerPolicy="no-referrer"
+                onClick={() => setLightboxOpen(true)}
+                className="h-full w-full object-contain cursor-zoom-in"
+              />
+
+              {screenshots.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevShot}
+                    aria-label="Previous screenshot"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 inline-flex h-9 w-9 items-center justify-center bg-[#16115E]/85 text-[#FFC85C] backdrop-blur-md transition-colors hover:bg-[#3730AA] cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextShot}
+                    aria-label="Next screenshot"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 inline-flex h-9 w-9 items-center justify-center bg-[#16115E]/85 text-[#FFC85C] backdrop-blur-md transition-colors hover:bg-[#3730AA] cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
               )}
-              {screen.label}
-            </button>
-          ))}
-        </div>
-      </div>
+            </div>
 
-      <div className="bg-[#16115E] p-5">
-        <p className="text-sm leading-relaxed text-[#E6E2F5]">{activeScreen.summary}</p>
-      </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#16115E] px-4 py-2.5 text-xs">
+              <div className="min-w-0">
+                <span className="font-medium text-[#FFC85C]">{activeShot.label}</span>
+                <span className="mx-2 text-[#FF653F]" aria-hidden="true">·</span>
+                <span className="text-[#C4BEE6]">{activeShot.caption}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                className="inline-flex items-center gap-1 font-medium text-[#FFC85C] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+                Enlarge
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {screenshots.map((shot, idx) => {
+              const isSelected = idx === shotIdx;
+              return (
+                <button
+                  key={shot.src}
+                  type="button"
+                  onClick={() => setShotIdx(idx)}
+                  aria-label={`View ${shot.label}`}
+                  aria-current={isSelected ? 'true' : undefined}
+                  className={`shrink-0 overflow-hidden transition-all cursor-pointer ${
+                    isSelected
+                      ? 'opacity-100'
+                      : 'opacity-55 hover:opacity-100'
+                  }`}
+                >
+                  <div className="h-14 w-24 bg-[#100C47] flex items-center justify-center p-1">
+                    <img
+                      src={shot.src}
+                      alt={shot.label}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <span
+                    className={`block w-24 truncate px-1.5 py-0.5 text-center font-mono text-[10px] ${
+                      isSelected
+                        ? 'bg-[#FFC85C] font-semibold text-[#16115E]'
+                        : 'bg-[#16115E]/95 text-[#FFC85C]'
+                    }`}
+                  >
+                    {shot.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {details.screens.length > 0 && (
+        <div className="space-y-4 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h4 className="font-display text-base font-semibold text-[#FAF7F2]">Key Screens</h4>
+
+            <div className="inline-flex items-center gap-1 bg-[#16115E] p-1">
+              {details.screens.map((screen, idx) => (
+                <button
+                  key={screen.id}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    activeIdx === idx
+                      ? 'bg-[#FFC85C] text-[#16115E]'
+                      : 'text-[#B9B2DF] hover:text-[#FAF7F2]'
+                  }`}
+                >
+                  {screen.viewport === 'desktop' ? (
+                    <Monitor className="h-3.5 w-3.5" />
+                  ) : (
+                    <Smartphone className="h-3.5 w-3.5" />
+                  )}
+                  {screen.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-[#16115E] p-5">
+            <p className="text-sm leading-relaxed text-[#E6E2F5]">{activeScreen.summary}</p>
+          </div>
+        </div>
+      )}
+
+      {lightboxOpen &&
+        activeShot &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[75] flex items-center justify-center bg-[#0C0938]/92 p-4 sm:p-6 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeShot.label}
+            onClick={() => setLightboxOpen(false)}
+          >
+            <div
+              className="w-full max-w-5xl overflow-hidden bg-[#16115E] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-4 bg-[#221C7F] px-5 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-sm font-semibold text-[#FAF7F2]">
+                    {activeShot.label}
+                  </p>
+                  <p className="truncate text-xs text-[#B9B2DF]">{activeShot.caption}</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {screenshots.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handlePrevShot}
+                        aria-label="Previous screenshot"
+                        className="inline-flex h-8 w-8 items-center justify-center bg-[#16115E] text-[#FFC85C] hover:bg-[#3730AA] cursor-pointer"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleNextShot}
+                        aria-label="Next screenshot"
+                        className="inline-flex h-8 w-8 items-center justify-center bg-[#16115E] text-[#FFC85C] hover:bg-[#3730AA] cursor-pointer"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(false)}
+                    aria-label="Close screenshot preview"
+                    className="inline-flex h-8 w-8 items-center justify-center bg-[#16115E] text-[#FFC85C] hover:bg-[#3730AA] cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+              <div className="bg-[#100C47] p-3 sm:p-5 flex items-center justify-center">
+                <img
+                  src={activeShot.src}
+                  alt={activeShot.label}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[78vh] w-full object-contain"
+                />
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

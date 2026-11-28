@@ -24,6 +24,12 @@ export interface GraphicDetails {
   pages?: GraphicPage[];
 }
 
+export interface UiUxScreenshot {
+  src: string;
+  label: string;
+  caption: string;
+}
+
 export interface UiUxDetails {
   screens: {
     id: string;
@@ -33,6 +39,7 @@ export interface UiUxDetails {
     highlights: string[];
     metrics: { label: string; value: string }[];
   }[];
+  screenshots?: UiUxScreenshot[];
   designTokens: { name: string; value: string }[];
 }
 
@@ -290,6 +297,50 @@ export const PROJECTS: PortfolioProject[] = [
             { label: 'Control Modes', value: 'Reel Cap + Timer' },
             { label: 'Focus', value: 'Healthy Retention' },
           ],
+        },
+      ],
+      screenshots: [
+        {
+          src: '/assets/aistudio/reelio_screens/01_prototype_flow.png',
+          label: 'Prototype Flow',
+          caption:
+            'Full Figma prototype map wiring Splash, Home, category feeds, Video Player, Comments, Shorts, and Mindful Stop flows.',
+        },
+        {
+          src: '/assets/aistudio/reelio_screens/02_home_feed.png',
+          label: 'Home & Shorts',
+          caption:
+            'Main discovery feed with All, Study, Gaming, and Music category tabs, Shorts grid cards, and custom bottom navigation.',
+        },
+        {
+          src: '/assets/aistudio/reelio_screens/03_study_feed.png',
+          label: 'Study Feed',
+          caption:
+            'Study category tab filtering educational tutorials and programming courses in a focused vertical feed.',
+        },
+        {
+          src: '/assets/aistudio/reelio_screens/04_gaming_feed.png',
+          label: 'Gaming Feed',
+          caption:
+            'Gaming category view showcasing long-form creator streams and verified channel metadata.',
+        },
+        {
+          src: '/assets/aistudio/reelio_screens/05_video_player.png',
+          label: 'Video Player',
+          caption:
+            'Playback screen with transparent visible like (1.4k) and dislike (11) counts, view count, cast details, and comments.',
+        },
+        {
+          src: '/assets/aistudio/reelio_screens/06_stop_screen.png',
+          label: 'Mindful Stop',
+          caption:
+            'Digital wellbeing checkpoint alerting viewers when their custom scrolling limit is reached with a 3-hour cooldown.',
+        },
+        {
+          src: '/assets/aistudio/reelio_screens/07_search.png',
+          label: 'Search Screen',
+          caption:
+            'Frosted glass search view with quick trending video and short-film query suggestions.',
         },
       ],
       designTokens: [

@@ -643,7 +643,7 @@ export default function App() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-display text-sm font-semibold text-[#FFC85C]">UI/UX &amp; Product</h3>
+                  <h3 className="font-display text-sm font-semibold text-[#FFC85C]">UI/UX Design</h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#C4BEE6]">
                     Intuitive, user-focused prototypes and responsive interface flows designed in Figma.
                   </p>

@@ -122,7 +122,8 @@ export function CaseStudyDrawer({
           project.discipline === 'renders' ||
           Boolean(project.gameDetails?.embedUrl) ||
           Boolean(project.gameDetails?.screenshots?.length) ||
-          Boolean(project.codingDetails?.screenshots?.length) ? (
+          Boolean(project.codingDetails?.screenshots?.length) ||
+          Boolean(project.uiuxDetails?.screenshots?.length) ? (
             <DisciplineInteractiveModule
               key={project.id}
               project={project}
@@ -159,7 +160,8 @@ export function CaseStudyDrawer({
             project.discipline !== 'renders' &&
             !project.gameDetails?.embedUrl &&
             !project.gameDetails?.screenshots?.length &&
-            !project.codingDetails?.screenshots?.length && (
+            !project.codingDetails?.screenshots?.length &&
+            !project.uiuxDetails?.screenshots?.length && (
               <DisciplineInteractiveModule
                 key={project.id}
                 project={project}
