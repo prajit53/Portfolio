@@ -239,7 +239,7 @@ export const PROJECTS: PortfolioProject[] = [
     role: 'UI/UX Designer (Team of 2)',
     client: 'Computer Science & Design Project',
     featuredSpan: false,
-    image: '/src/assets/images/project_uiux_transit_1795836062713.jpg',
+    image: '/assets/aistudio/reelio_cover.png',
     summary:
       'Mobile video platform prototype featuring Home, Video, Shorts, and Account screens, visible like/dislike counts, bespoke vector icons, and a customizable Stop screen for reel and watch-time limits.',
     challenge:
