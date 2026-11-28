@@ -245,284 +245,6 @@ function UiUxPreview({ project }: InteractiveDemoProps) {
   );
 }
 
-function SpaceWarsDemo() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [status, setStatus] = useState<'idle' | 'playing' | 'gameover'>('idle');
-  const [score, setScore] = useState(0);
-  const [bestScore, setBestScore] = useState(0);
-  const keysRef = useRef<Record<string, boolean>>({});
-  const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
-    x: 280,
-    y: 230,
-    active: false,
-  });
-  const shootRequestRef = useRef(false);
-  const runIdRef = useRef(0);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      keysRef.current[e.key.toLowerCase()] = true;
-      if (e.key === ' ') {
-        e.preventDefault();
-        shootRequestRef.current = true;
-      }
-    };
-    const onKeyUp = (e: KeyboardEvent) => {
-      keysRef.current[e.key.toLowerCase()] = false;
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (status !== 'playing') return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const width = 560;
-    const height = 280;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
-
-    const ship = { x: width / 2, y: height - 42 };
-    const lasers: { x: number; y: number }[] = [];
-    const aliens: { x: number; y: number; vx: number; vy: number }[] = [];
-    let currentScore = 0;
-    let frame = 0;
-    let lastShotFrame = -20;
-    let rafId = 0;
-
-    const spawnAlien = () => {
-      aliens.push({
-        x: 34 + Math.random() * (width - 68),
-        y: -16,
-        vx: (Math.random() - 0.5) * 0.9,
-        vy: 0.9 + Math.random() * 0.75 + Math.min(currentScore * 0.03, 1.2),
-      });
-    };
-
-    for (let i = 0; i < 4; i++) spawnAlien();
-
-    const step = () => {
-      frame += 1;
-      const keys = keysRef.current;
-      const speed = 4.2;
-
-      if (keys['arrowleft'] || keys['a']) {
-        ship.x -= speed;
-        pointerRef.current.active = false;
-      }
-      if (keys['arrowright'] || keys['d']) {
-        ship.x += speed;
-        pointerRef.current.active = false;
-      }
-      if (keys['arrowup'] || keys['w']) {
-        ship.y -= speed;
-        pointerRef.current.active = false;
-      }
-      if (keys['arrowdown'] || keys['s']) {
-        ship.y += speed;
-        pointerRef.current.active = false;
-      }
-
-      if (pointerRef.current.active) {
-        ship.x += (pointerRef.current.x - ship.x) * 0.14;
-        ship.y += (pointerRef.current.y - ship.y) * 0.14;
-      }
-
-      ship.x = Math.max(18, Math.min(width - 18, ship.x));
-      ship.y = Math.max(24, Math.min(height - 20, ship.y));
-
-      if (shootRequestRef.current && frame - lastShotFrame >= 9) {
-        lasers.push({ x: ship.x, y: ship.y - 14 });
-        lastShotFrame = frame;
-        shootRequestRef.current = false;
-      }
-
-      if (frame % 46 === 0 && aliens.length < 9) {
-        spawnAlien();
-      }
-
-      for (let i = lasers.length - 1; i >= 0; i--) {
-        lasers[i].y -= 7.2;
-        if (lasers[i].y < -12) lasers.splice(i, 1);
-      }
-
-      for (let i = aliens.length - 1; i >= 0; i--) {
-        const a = aliens[i];
-        a.x += a.vx;
-        a.y += a.vy;
-        if (a.x < 20 || a.x > width - 20) a.vx *= -1;
-
-        let destroyed = false;
-        for (let j = lasers.length - 1; j >= 0; j--) {
-          if (Math.hypot(lasers[j].x - a.x, lasers[j].y - a.y) < 16) {
-            lasers.splice(j, 1);
-            aliens.splice(i, 1);
-            currentScore += 10;
-            setScore(currentScore);
-            setBestScore((prev) => Math.max(prev, currentScore));
-            destroyed = true;
-            break;
-          }
-        }
-        if (destroyed) continue;
-
-        if (Math.hypot(ship.x - a.x, ship.y - a.y) < 18) {
-          setStatus('gameover');
-          return;
-        }
-        if (a.y > height + 20) {
-          aliens.splice(i, 1);
-        }
-      }
-
-      // Midnight navy starfield
-      ctx.fillStyle = '#100C47';
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.fillStyle = 'rgba(255, 200, 92, 0.22)';
-      for (let s = 0; s < 24; s++) {
-        const sx = (s * 83) % width;
-        const sy = (s * 47 + frame * 0.6) % height;
-        ctx.fillRect(sx, sy, 1.5, 1.5);
-      }
-
-      // Glacier mint lasers
-      ctx.fillStyle = '#FFC85C';
-      for (const l of lasers) {
-        ctx.fillRect(l.x - 1.5, l.y - 8, 3, 12);
-      }
-
-      // Nordic slate alien ships
-      for (const a of aliens) {
-        ctx.save();
-        ctx.translate(a.x, a.y);
-        ctx.beginPath();
-        ctx.moveTo(0, 10);
-        ctx.lineTo(-12, -5);
-        ctx.lineTo(-5, -9);
-        ctx.lineTo(5, -9);
-        ctx.lineTo(12, -5);
-        ctx.closePath();
-        ctx.fillStyle = '#2D269C';
-        ctx.fill();
-        ctx.strokeStyle = '#FF653F';
-        ctx.lineWidth = 1.3;
-        ctx.stroke();
-        ctx.fillStyle = '#FFC85C';
-        ctx.fillRect(-3, -3, 6, 3);
-        ctx.restore();
-      }
-
-      // Player ship
-      ctx.save();
-      ctx.translate(ship.x, ship.y);
-      ctx.beginPath();
-      ctx.moveTo(0, -13);
-      ctx.lineTo(-11, 10);
-      ctx.lineTo(0, 5);
-      ctx.lineTo(11, 10);
-      ctx.closePath();
-      ctx.fillStyle = '#FAF7F2';
-      ctx.fill();
-      ctx.strokeStyle = '#FFC85C';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.restore();
-
-      rafId = requestAnimationFrame(step);
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, [status, runIdRef.current]);
-
-  const startRun = () => {
-    setScore(0);
-    runIdRef.current += 1;
-    setStatus('playing');
-  };
-
-  const updatePointer = (clientX: number, clientY: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    pointerRef.current = {
-      x: ((clientX - rect.left) / rect.width) * 560,
-      y: ((clientY - rect.top) / rect.height) * 280,
-      active: true,
-    };
-  };
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs text-[#B9B2DF]">
-        <span>Space Wars Preview — 4-way movement (WASD/Arrows or pointer) &amp; click/Space to shoot</span>
-        <div className="flex items-center gap-4 font-mono tabular-nums">
-          <span className="text-[#FAF7F2]">Score: {score}</span>
-          <span className="text-[#FFC85C]">Best: {bestScore}</span>
-        </div>
-      </div>
-      <div className="relative aspect-[2/1] w-full overflow-hidden bg-[#100C47]">
-        <canvas
-          ref={canvasRef}
-          onMouseMove={(e) => updatePointer(e.clientX, e.clientY)}
-          onMouseDown={() => {
-            shootRequestRef.current = true;
-          }}
-          onTouchStart={(e) => {
-            const t = e.touches[0];
-            if (t) updatePointer(t.clientX, t.clientY);
-            shootRequestRef.current = true;
-          }}
-          onTouchMove={(e) => {
-            const t = e.touches[0];
-            if (t) updatePointer(t.clientX, t.clientY);
-          }}
-          className="h-full w-full cursor-crosshair touch-none"
-        />
-
-        {status !== 'playing' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#16115E]/80 p-4 text-center backdrop-blur-[2px]">
-            <p className="font-display text-lg font-semibold text-[#FAF7F2]">
-              {status === 'gameover' ? `Ship Destroyed — Score ${score}` : 'Space Wars Live Preview'}
-            </p>
-            <p className="mt-1 max-w-sm text-xs text-[#C4BEE6]">
-              Move in 4 directions with WASD, Arrow keys, or pointer, and press Space or click to fire lasers at alien ships.
-            </p>
-            <button
-              type="button"
-              onClick={startRun}
-              className="mt-4 inline-flex items-center gap-2 bg-[#FFC85C] px-4 py-2 text-xs font-semibold text-[#16115E] transition-colors hover:bg-[#FFD580] cursor-pointer"
-            >
-              {status === 'gameover' ? (
-                <>
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Play Again
-                </>
-              ) : (
-                <>
-                  <Play className="h-3.5 w-3.5" />
-                  Launch Space Wars
-                </>
-              )}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function RocketShipDemo() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [status, setStatus] = useState<'idle' | 'playing' | 'gameover'>('idle');
@@ -976,31 +698,34 @@ function GameShowcase({ project }: InteractiveDemoProps) {
   if (!details) return null;
 
   const isEmbedded = Boolean(details.embedUrl);
+  const hasPlayablePreview = isEmbedded || details.demoType === 'rocketship';
   const screenshots = details.screenshots ?? [];
 
   return (
     <div className="space-y-6 pt-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="font-display text-base font-semibold text-[#FAF7F2]">
-          {isEmbedded ? 'Playable Unity WebGL Build' : 'Playable Interactive Preview'}
-        </h4>
-        <span className="font-mono text-xs text-[#B9B2DF]">
-          {details.engine} · {details.platform}
-        </span>
-      </div>
+      {hasPlayablePreview && (
+        <>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h4 className="font-display text-base font-semibold text-[#FAF7F2]">
+              {isEmbedded ? 'Playable Unity WebGL Build' : 'Playable Interactive Preview'}
+            </h4>
+            <span className="font-mono text-xs text-[#B9B2DF]">
+              {details.engine} · {details.platform}
+            </span>
+          </div>
 
-      {details.embedUrl ? (
-        <ItchEmbedPlayer
-          title={project.title}
-          embedUrl={details.embedUrl}
-          embedWidth={details.embedWidth}
-          embedHeight={details.embedHeight}
-          itchUrl={details.itchUrl}
-        />
-      ) : details.demoType === 'spacewars' ? (
-        <SpaceWarsDemo />
-      ) : (
-        <RocketShipDemo />
+          {details.embedUrl ? (
+            <ItchEmbedPlayer
+              title={project.title}
+              embedUrl={details.embedUrl}
+              embedWidth={details.embedWidth}
+              embedHeight={details.embedHeight}
+              itchUrl={details.itchUrl}
+            />
+          ) : (
+            <RocketShipDemo />
+          )}
+        </>
       )}
 
       {screenshots.length > 0 && (
@@ -1021,12 +746,12 @@ function GameShowcase({ project }: InteractiveDemoProps) {
                 onClick={() => setLightboxShot(shot)}
                 className="group overflow-hidden bg-[#13071a] text-left cursor-pointer"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#13071a]">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[#080614] flex items-center justify-center">
                   <img
                     src={shot.src}
                     alt={shot.caption}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
                 <p className="bg-[#16115E] px-3 py-2 text-xs text-[#C4BEE6] group-hover:bg-[#221C7F] group-hover:text-[#FAF7F2] transition-colors">
@@ -1038,10 +763,12 @@ function GameShowcase({ project }: InteractiveDemoProps) {
         </div>
       )}
 
-      <div className="bg-[#16115E]/70 px-4 py-3 text-xs text-[#B9B2DF]">
-        <span className="font-medium text-[#FFC85C]">Controls:</span>{' '}
-        {details.controls.join(' · ')}
-      </div>
+      {details.controls.length > 0 && (
+        <div className="bg-[#16115E]/70 px-4 py-3 text-xs text-[#B9B2DF]">
+          <span className="font-medium text-[#FFC85C]">Controls:</span>{' '}
+          {details.controls.join(' · ')}
+        </div>
+      )}
 
       {lightboxShot &&
         createPortal(

@@ -26,7 +26,7 @@ import { BACKGROUND_SLIDES, BackgroundSlideshow } from './components/BackgroundS
 import { ToolLogoMarquee } from './components/ToolLogoMarquee';
 
 const REVEAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
-type ConnectActionId = 'email' | 'copy' | 'linkedin' | 'github' | 'resume';
+type ConnectActionId = 'email' | 'copy' | 'linkedin' | 'github' | 'itch' | 'resume';
 
 export default function App() {
   const [activeDiscipline, setActiveDiscipline] = useState<FilterDiscipline>('all');
@@ -748,6 +748,32 @@ export default function App() {
                   </svg>
                   GitHub
                   <ArrowUpRight className={getConnectIconClass('github')} />
+                </a>
+
+                <a
+                  href={
+                    PROFILE.socials.find((s) => s.label === 'Itch.io')?.href ??
+                    'https://diskodev.itch.io'
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onMouseEnter={() => setHoveredConnect('itch')}
+                  onMouseLeave={() => setHoveredConnect(null)}
+                  onFocus={() => setHoveredConnect('itch')}
+                  onBlur={() => setHoveredConnect(null)}
+                  onClick={() => setSelectedConnect('itch')}
+                  className={getConnectButtonClass('itch')}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    className={getConnectIconClass('itch')}
+                  >
+                    <path d="M3.13 1.34C2.08 1.96 1.01 3.74 1 4.95v1.04c0 1.3.99 2.45 2.09 2.45 1.2 0 2.19-.99 2.19-2.17 0 1.18.96 2.17 2.16 2.17 1.2 0 2.13-.99 2.13-2.17 0 1.18 1 2.17 2.2 2.17h.46c1.2 0 2.2-.99 2.2-2.17 0 1.18.93 2.17 2.13 2.17 1.2 0 2.16-.99 2.16-2.17 0 1.18.99 2.17 2.19 2.17 1.1 0 2.09-1.15 2.09-2.45V4.95c-.01-1.21-1.08-2.99-2.13-3.61-2.55-.33-6.64-.36-8.87-.34-2.23-.02-6.32.01-8.87.34ZM9.6 8.37c-.42.73-1.22 1.23-2.16 1.23-.91 0-1.7-.46-2.14-1.17-.46.7-1.15 1.17-2.06 1.17-.22 0-.42-.03-.62-.08-.1 2.39-.14 5.95-.08 8.71.06 2.74.59 3.63 2.38 3.92 2.34.39 5.51.43 7.08.43s4.74-.04 7.08-.43c1.79-.29 2.32-1.18 2.38-3.92.06-2.76.02-6.32-.08-8.71-.2.05-.4.08-.62.08-.91 0-1.6-.47-2.06-1.17-.44.71-1.23 1.17-2.14 1.17-.94 0-1.74-.5-2.16-1.23-.46.73-1.25 1.23-2.17 1.23h-.46c-.92 0-1.71-.5-2.17-1.23Zm-1.28 3.06c.62 0 1.16.21 1.68.67.57-.07 1.29-.1 2-.1.71 0 1.43.03 2 .1.52-.46 1.06-.67 1.68-.67 1.27 0 2.27 1.19 2.68 2.93.4 1.69.51 3.74-.46 4.46-.95.71-2.18.14-3.09-.95-.71-.84-1.2-1.14-2.81-1.14s-2.1.3-2.81 1.14c-.91 1.09-2.14 1.66-3.09.95-.97-.72-.86-2.77-.46-4.46.41-1.74 1.41-2.93 2.68-2.93Zm3.68 1.63-1.92 1.88h1.1v1.42h1.64v-1.42h1.1L12 13.06Z" />
+                  </svg>
+                  Itch.io
+                  <ArrowUpRight className={getConnectIconClass('itch')} />
                 </a>
 
                 <button

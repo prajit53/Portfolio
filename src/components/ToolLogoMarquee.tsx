@@ -87,19 +87,6 @@ const TOOL_LOGOS: ToolLogoItem[] = [
     ),
   },
   {
-    id: 'davinci',
-    name: 'DaVinci Resolve',
-    discipline: 'graphic',
-    renderIcon: () => (
-      <svg viewBox="0 0 32 32" className="h-7 w-7 shrink-0" aria-hidden="true">
-        <circle cx="16" cy="9.5" r="5" fill="#2E86DE" />
-        <circle cx="10.2" cy="20.5" r="5" fill="#26C281" />
-        <circle cx="21.8" cy="20.5" r="5" fill="#FF5252" />
-        <circle cx="16" cy="16.8" r="2.3" fill="#16115E" />
-      </svg>
-    ),
-  },
-  {
     id: 'unity',
     name: 'Unity 6',
     discipline: 'games',

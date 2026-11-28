@@ -45,7 +45,7 @@ export interface GameDetails {
   engine: string;
   platform: string;
   playtime: string;
-  demoType: 'spacewars' | 'rocketship';
+  demoType?: 'spacewars' | 'rocketship';
   embedUrl?: string;
   embedWidth?: number;
   embedHeight?: number;
@@ -119,8 +119,8 @@ export interface EducationItem {
 }
 
 export const HERO_IMAGE = '/src/assets/images/hero_studio_workspace_1795836059792.jpg';
-export const RESUME_PDF_URL = '/assets/aistudio/Prajit.R_ResumeIntern_52808cc4.pdf';
-export const RESUME_PREVIEW_IMAGE = '/assets/aistudio/resume_pages/page_01.png';
+export const RESUME_PDF_URL = '/assets/aistudio/Prajit.R_ResumeIntern_d7ea4b58.pdf';
+export const RESUME_PREVIEW_IMAGE = '/assets/aistudio/resume_pages/page_01_v2.png';
 export const RESUME_PDF_FILENAME = 'Prajit_R_Resume.pdf';
 
 export const PROFILE = {
@@ -146,7 +146,6 @@ export const PROFILE = {
     { label: 'GitHub', href: 'https://github.com/prajit53' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/prajit-r-810794386/' },
     { label: 'Itch.io', href: 'https://diskodev.itch.io' },
-    { label: 'Behance', href: 'https://behance.net' },
   ],
 };
 
@@ -192,7 +191,7 @@ export const SERVICE_PILLARS = [
     title: 'Graphic Design & Media',
     discipline: 'graphic' as FilterDiscipline,
     description:
-      'Creating editorial magazines, illustrated children’s books, visual identities, and digital edits using Adobe Photoshop, Illustrator, Premiere Pro, and DaVinci Resolve.',
+      'Creating editorial magazines, illustrated children’s books, visual identities, and digital edits using Adobe Photoshop, Illustrator, and Premiere Pro.',
   },
   {
     title: 'Game Design & 3D',
@@ -257,7 +256,6 @@ export const PROJECTS: PortfolioProject[] = [
     tools: ['Figma', 'Adobe Illustrator', 'UI/UX Prototyping', 'Custom Iconography'],
     links: [
       { label: 'View Prototype Overview', url: 'https://figma.com', kind: 'primary' },
-      { label: 'Icon & Screen Notes', url: 'https://behance.net', kind: 'secondary' },
     ],
     uiuxDetails: {
       screens: [
@@ -498,7 +496,9 @@ $stmt->close();
     role: 'Game Developer',
     client: 'Python GUI Game Project',
     featuredSpan: false,
-    image: '/src/assets/images/project_game_solstice_1795836062273.jpg',
+    image: '/assets/aistudio/Screenshot_2026-11-28_175213_a26210fc.png',
+    imageFit: 'contain',
+    imageBg: '#050508',
     summary:
       'Desktop 2D arcade space shooter built with Python and Tkinter featuring four-way ship movement, laser firing, and wave-based alien combat.',
     challenge:
@@ -519,13 +519,19 @@ $stmt->close();
     ],
     gameDetails: {
       engine: 'Python 3 + Tkinter Canvas GUI',
-      platform: 'Desktop Python App + Interactive Web Preview',
+      platform: 'Desktop Python App',
       playtime: 'Arcade Score Attack · Alien Waves',
-      demoType: 'spacewars',
-      controls: [
-        'Use Arrow keys / WASD (or move pointer) for 4-way movement',
-        'Press Space or click to fire lasers and destroy incoming alien ships',
+      screenshots: [
+        {
+          src: '/assets/aistudio/Screenshot_2026-11-28_175213_a26210fc.png',
+          caption: 'Wave 1 gameplay — Score, Lives & Wave HUD with alien formation and projectiles',
+        },
+        {
+          src: '/assets/aistudio/Screenshot_2026-11-28_175227_98f64128.png',
+          caption: 'Game Over screen with instant Press R to restart prompt',
+        },
       ],
+      controls: [],
       mechanics: [
         'Four-way ship navigation across the full starfield arena',
         'Rapid laser firing with crisp hit detection against descending alien ships',
@@ -879,7 +885,7 @@ export const RESUME_DATA = {
     },
     {
       category: 'Design & Media',
-      items: ['Figma', 'Adobe Photoshop', 'Adobe Illustrator', 'Adobe Premiere Pro', 'DaVinci Resolve'],
+      items: ['Figma', 'Adobe Photoshop', 'Adobe Illustrator', 'Adobe Premiere Pro'],
     },
     {
       category: 'Soft Skills',
