@@ -349,9 +349,6 @@ export default function App() {
                         </span>
                       </div>
                     )}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#16115E]/85 px-4 py-2.5">
-                      <p className="text-xs text-[#FFC85C]">Open to Software &amp; Creative Tech Internships</p>
-                    </div>
                   </div>
 
                   <div className="mt-6">
