@@ -23,7 +23,7 @@ export const BACKGROUND_SLIDES: BackgroundSlide[] = [
     alt: '3D Blender clay render of stylized gears, hammer, crate, and props',
   },
   {
-    src: '/assets/aistudio/image_22797755.png',
+    src: '/assets/aistudio/Screenshot_2026-12-03_111816_22797755.png',
     label: 'Stylized Coastal Terrain',
     alt: 'Stylized 3D Unity terrain environment with turquoise water, sandy shore, green mountains, and clouds',
   },

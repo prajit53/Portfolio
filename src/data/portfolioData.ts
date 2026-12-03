@@ -906,7 +906,7 @@ $stmt->close();
     role: '3D Environment Artist',
     client: 'Personal 3D Render',
     featuredSpan: false,
-    image: '/assets/aistudio/image_22797755.png',
+    image: '/assets/aistudio/Screenshot_2026-12-03_111816_22797755.png',
     summary:
       'Stylized 3D coastal valley environment crafted in Unity featuring turquoise water, sandy shoreline, layered green mountain peaks, foliage, and a bright cloud skybox.',
     challenge: '',
@@ -917,7 +917,7 @@ $stmt->close();
     links: [
       {
         label: 'Download Full Render',
-        url: '/assets/aistudio/image_22797755.png',
+        url: '/assets/aistudio/Screenshot_2026-12-03_111816_22797755.png',
         kind: 'primary',
         download: 'Prajit_R_Stylized_Coastal_Terrain_Unity.png',
       },
