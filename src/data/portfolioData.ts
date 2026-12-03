@@ -896,6 +896,42 @@ $stmt->close();
       highlights: [],
     },
   },
+  {
+    id: 'render-unity-landscape',
+    title: 'Stylized Coastal Terrain',
+    subtitle: 'Real-time 3D stylized landscape scene built in Unity',
+    discipline: 'renders',
+    disciplineLabel: '3D Renders',
+    year: '2026',
+    role: '3D Environment Artist',
+    client: 'Personal 3D Render',
+    featuredSpan: false,
+    image: '/assets/aistudio/image_22797755.png',
+    summary:
+      'Stylized 3D coastal valley environment crafted in Unity featuring turquoise water, sandy shoreline, layered green mountain peaks, foliage, and a bright cloud skybox.',
+    challenge: '',
+    approach: '',
+    outcome: '',
+    impactMetrics: [],
+    tools: ['Unity'],
+    links: [
+      {
+        label: 'Download Full Render',
+        url: '/assets/aistudio/image_22797755.png',
+        kind: 'primary',
+        download: 'Prajit_R_Stylized_Coastal_Terrain_Unity.png',
+      },
+    ],
+    renderDetails: {
+      software: 'Unity',
+      lighting: 'Bright Daylight Skybox',
+      style: 'Stylized 3D Terrain',
+      resolution: '1870 × 824',
+      backdropIndex: 3,
+      palette: [],
+      highlights: [],
+    },
+  },
 ];
 
 export const RESUME_DATA = {
